@@ -1,0 +1,337 @@
+{
+  "plugin_metadata": {
+    "name": "BeatLab",
+    "id": "BLab",
+    "version": "1.0.0",
+    "description": "Metric modulation pattern generator with real-time rhythm warping",
+    "formats": ["VST3", "AU"],
+    "platform": "macOS",
+    "sampleRate": [44100, 48000, 88200, 96000, 192000],
+    "blockSizes": [32, 64, 128, 256, 512, 1024, 2048]
+  },
+
+  "parameters": {
+    "metric_modulation": {
+      "time_signature_numerator": {
+        "id": "tsNumerator",
+        "type": "choice",
+        "values": [2, 3, 4, 5, 6, 7, 9, 12],
+        "default": 4,
+        "unit": "beats",
+        "description": "Time signature beats per bar",
+        "ui_category": "Time Signature"
+      },
+      "time_signature_denominator": {
+        "id": "tsDenominator",
+        "type": "choice",
+        "values": [4, 8, 16],
+        "default": 4,
+        "unit": "beat unit",
+        "description": "Time signature beat unit",
+        "ui_category": "Time Signature"
+      },
+      "bpm": {
+        "id": "bpm",
+        "type": "float",
+        "min": 30.0,
+        "max": 300.0,
+        "default": 120.0,
+        "step": 0.1,
+        "unit": "BPM",
+        "skew": "linear",
+        "description": "Tempo in beats per minute",
+        "ui_category": "Tempo"
+      },
+      "kick_hits": {
+        "id": "kickHits",
+        "type": "int",
+        "min": 1,
+        "max": 16,
+        "default": 4,
+        "unit": "hits",
+        "description": "Number of kick drum hits per bar",
+        "ui_category": "Elements",
+        "color": "#E74C3C"
+      },
+      "snare_hits": {
+        "id": "snareHits",
+        "type": "int",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "hits",
+        "description": "Number of snare hits per bar",
+        "ui_category": "Elements",
+        "color": "#3498DB"
+      },
+      "hat_hits": {
+        "id": "hatHits",
+        "type": "int",
+        "min": 1,
+        "max": 16,
+        "default": 8,
+        "unit": "hits",
+        "description": "Number of hi-hat hits per bar",
+        "ui_category": "Elements",
+        "color": "#2ECC71"
+      },
+      "kick_rotation": {
+        "id": "kickRotation",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "step": 0.01,
+        "unit": "bar offset",
+        "skew": "linear",
+        "description": "Rotation offset for kick pattern (0-1 bar)",
+        "ui_category": "Rotation",
+        "automation": true
+      },
+      "snare_rotation": {
+        "id": "snareRotation",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "step": 0.01,
+        "unit": "bar offset",
+        "skew": "linear",
+        "description": "Rotation offset for snare pattern (0-1 bar)",
+        "ui_category": "Rotation",
+        "automation": true
+      },
+      "hat_rotation": {
+        "id": "hatRotation",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "step": 0.01,
+        "unit": "bar offset",
+        "skew": "linear",
+        "description": "Rotation offset for hi-hat pattern (0-1 bar)",
+        "ui_category": "Rotation",
+        "automation": true
+      },
+      "modulation_mode": {
+        "id": "modulationMode",
+        "type": "choice",
+        "values": ["Classic", "Fractal", "Hybrid"],
+        "default": "Classic",
+        "description": "Modulation algorithm selection",
+        "ui_category": "Modulation"
+      },
+      "orbital_selection": {
+        "id": "orbitalSelection",
+        "type": "int",
+        "min": 0,
+        "max": 150,
+        "default": 0,
+        "unit": "orbital",
+        "description": "Selected orbital for metric modulation",
+        "ui_category": "Visualization",
+        "automation": true
+      },
+      "morph_progress": {
+        "id": "morphProgress",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "step": 0.001,
+        "unit": "%",
+        "skew": "linear",
+        "description": "Completion of current modulation morph",
+        "ui_category": "Morphing",
+        "read_only": true
+      },
+      "morph_duration_bars": {
+        "id": "morphDurationBars",
+        "type": "float",
+        "min": 0.0,
+        "max": 16.0,
+        "default": 0.0,
+        "step": 0.1,
+        "unit": "bars",
+        "skew": "linear",
+        "description": "Duration of morph transition in bars (0=instant)",
+        "ui_category": "Morphing"
+      },
+      "morph_curve": {
+        "id": "morphCurve",
+        "type": "choice",
+        "values": ["Linear", "Exponential", "Logarithmic", "S-Curve"],
+        "default": "S-Curve",
+        "description": "Interpolation curve for morph transitions",
+        "ui_category": "Morphing"
+      }
+    },
+
+    "rhythm_warping": {
+      "warp_enabled": {
+        "id": "warpEnabled",
+        "type": "bool",
+        "default": true,
+        "description": "Enable/disable rhythm warping layer",
+        "ui_category": "Warp Control"
+      },
+      "warp_amount": {
+        "id": "warpAmount",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "step": 0.01,
+        "unit": "%",
+        "skew": "linear",
+        "description": "Intensity of rhythm warping (0=none, 1=heavy)",
+        "ui_category": "Warp Control",
+        "automation": true
+      },
+      "swing": {
+        "id": "swing",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "step": 0.01,
+        "unit": "%",
+        "skew": "linear",
+        "description": "Dilla swing / micro-groove amount",
+        "ui_category": "Warp Control",
+        "automation": true
+      },
+      "velocity_influence": {
+        "id": "velocityInfluence",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "step": 0.01,
+        "unit": "%",
+        "skew": "linear",
+        "description": "How much incoming velocity affects warp timing",
+        "ui_category": "Warp Control",
+        "automation": true
+      },
+      "warp_duration_ms": {
+        "id": "warpDurationMs",
+        "type": "float",
+        "min": 1.0,
+        "max": 200.0,
+        "default": 50.0,
+        "step": 1.0,
+        "unit": "ms",
+        "skew": "log",
+        "description": "Smoothing duration for warp transitions (milliseconds)",
+        "ui_category": "Warp Control",
+        "automation": true
+      },
+      "phase_lock": {
+        "id": "phaseLock",
+        "type": "bool",
+        "default": false,
+        "description": "Lock warping to bar boundaries for phase coherence",
+        "ui_category": "Clock Sync"
+      },
+      "clock_mode": {
+        "id": "clockMode",
+        "type": "choice",
+        "values": ["Slave", "Master"],
+        "default": "Slave",
+        "description": "Sync to DAW (Slave) or generate own clock (Master)",
+        "ui_category": "Clock Sync"
+      },
+      "clock_rate": {
+        "id": "clockRate",
+        "type": "float",
+        "min": 0.5,
+        "max": 2.0,
+        "default": 1.0,
+        "step": 0.1,
+        "unit": "multiplier",
+        "skew": "linear",
+        "description": "Clock multiplier for master mode",
+        "ui_category": "Clock Sync"
+      }
+    },
+
+    "global": {
+      "master_mute": {
+        "id": "masterMute",
+        "type": "bool",
+        "default": false,
+        "description": "Mute MIDI output",
+        "ui_category": "Master"
+      },
+      "gui_animation_speed": {
+        "id": "guiAnimationSpeed",
+        "type": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8,
+        "step": 0.1,
+        "unit": "factor",
+        "skew": "linear",
+        "description": "UI animation speed factor",
+        "ui_category": "Display"
+      }
+    }
+  },
+
+  "ui_layout": {
+    "main_panel": {
+      "width_px": 1000,
+      "height_px": 700,
+      "background_color": "#1A1A1A"
+    },
+    "sections": {
+      "metric_modulation": {
+        "label": "Metric Modulation",
+        "width_pct": 50,
+        "elements": ["Orbit Visualization", "Hit Controls", "Time Signature", "Rotation Controls", "Mode Selector"]
+      },
+      "rhythm_warping": {
+        "label": "Rhythm Warping",
+        "width_pct": 50,
+        "elements": ["Warp Amount", "Swing", "Velocity Influence", "Warp Duration", "Phase Lock", "Clock Mode"]
+      }
+    }
+  },
+
+  "midi_configuration": {
+    "accepts_midi": true,
+    "produces_midi": true,
+    "is_midi_effect": false,
+    "is_synth": true,
+    "output_channels": 16,
+    "note_range": [0, 127],
+    "cc_range": [0, 127]
+  },
+
+  "processing_config": {
+    "sample_accurate_timing": true,
+    "supports_automation": true,
+    "supports_parameter_smoothing": true,
+    "supports_master_clock_sync": true,
+    "supports_phase_lock": true,
+    "real_time_constraints": {
+      "no_malloc_in_processBlock": true,
+      "no_file_io_in_processBlock": true,
+      "use_atomic_for_parameters": true,
+      "use_memory_pools": true
+    }
+  },
+
+  "build_config": {
+    "cmake_minimum": "3.16",
+    "cpp_standard": "17",
+    "juce_version": "8.0.0",
+    "frameworks": ["CoreAudio", "AVFoundation", "Cocoa"],
+    "compiler_flags": {
+      "optimization": "-O3",
+      "warnings": "-Wall -Wextra -Wno-unknown-warning-option"
+    }
+  }
+}
